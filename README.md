@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # WPFW3 Portfolio API
 
 Naam: Nuseema
