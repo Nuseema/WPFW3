@@ -1,155 +1,400 @@
-WPFW3 – Portfolio API
-Student: Nuseema Hussein
-Studentnummer: 25077716
-Klas: Klas 3
-Repository: https://github.com/Nuseema/WPFW3
+# WPFW3 – Portfolio
 
-1. Projectbeschrijving
+**Student:** Nuseema Hussein  
+**Studentnummer:** 25077716  
+**Klas:** Klas 3  
+**Repository:** https://github.com/Nuseema/WPFW3
 
-Voor deze opdracht heb ik gekozen voor een ASP.NET Core Web API met Controllers.
+## 1. Projectbeschrijving
 
-De API wordt gebruikt als backend voor een portfoliosite. De gegevens worden opgeslagen in een SQL Server database met behulp van Entity Framework Core.
+Voor dit project heb ik een portfoliosite ontwikkeld met een ASP.NET Core Web API als backend en React als frontend.
 
+De applicatie maakt het mogelijk om projecten en blogposts te bekijken en te beheren. De gegevens worden opgeslagen in een SQL Server-database met behulp van Entity Framework Core.
 
-2. Gebruikte technieken
+De applicatie bevat gebruikersregistratie, inloggen en autorisatie op basis van rollen. Bezoekers kunnen de inhoud bekijken. Gebruikers met de rol Editor of Admin kunnen projecten en blogposts aanmaken, bewerken en verwijderen.
 
-- .NET 10 (net10.0)
+## 2. Gebruikte technieken
+
+### Backend
+- .NET 10
 - ASP.NET Core Web API
-- Controllers met [ApiController]
+- Controllers met `[ApiController]`
 - Entity Framework Core 10
 - SQL Server / SQL Server Express
 - EF Core Migrations
-- Swashbuckle.AspNetCore en Swagger UI
+- ASP.NET Core Identity
+- Cookie-authenticatie
+- Autorisatie met rollen
 - Dependency Injection
+- Swagger UI
 - C#
 
+### Frontend
+- React
+- Vite
+- JavaScript
+- React Router
+- CSS
+- Fetch API
 
-3. Architectuur en mappenstructuur
-Ik heb gekozen voor een meerlagenarchitectuur. De verantwoordelijkheden zijn verdeeld over de volgende mappen:
-WPFW3/
-├── Controllers/
-│   ├── ProjectsController.cs
-│   └── BlogPostsController.cs
-├── Services/
-│   ├── ProjectService.cs
-│   └── BlogPostService.cs
-├── Data/
-│   └── PortfolioDbContext.cs
-├── Models/
-│   ├── Project.cs
-│   └── BlogPost.cs
-├── DTOs/
-│   ├── ProjectDto.cs
-│   ├── CreateProjectDto.cs
-│   ├── UpdateProjectDto.cs
-│   ├── BlogPostDto.cs
-│   ├── CreateBlogPostDto.cs
-│   └── UpdateBlogPostDto.cs
-├── Migrations/
-├── Properties/
-├── Program.cs
-├── appsettings.json
-└── WPFW3.csproj
+### Testen
+- xUnit
+- Microsoft.AspNetCore.Mvc.Testing
+- Entity Framework Core SQLite
+- WebApplicationFactory
+- Coverlet
+- ReportGenerator
 
-Controllers: ProjectsController en BlogPostsController ontvangen HTTP-requests, roepen de juiste service aan en bepalen de HTTP-response.
+## 3. Architectuur en mappenstructuur
 
-Services: ProjectService en BlogPostService bevatten de applicatielogica. Ze voeren de CRUD-bewerkingen uit via PortfolioDbContext en zetten gegevens om tussen DTO's en entiteiten.
+Het project gebruikt een meerlagenarchitectuur. De verantwoordelijkheden zijn verdeeld over verschillende mappen.
 
-Data: PortfolioDbContext is de EF Core DbContext. Deze bevat de DbSets Projects en BlogPosts en verzorgt de toegang tot SQL Server.
+### Backend
 
-Models: Project en BlogPost zijn de EF Core-entiteiten die in de database worden opgeslagen.
+- **Controllers:** ontvangen HTTP-requests en bepalen de HTTP-responses.
+- **Services:** bevatten de applicatielogica en voeren CRUD-bewerkingen uit.
+- **Data:** bevat de Entity Framework Core DbContext.
+- **Models:** bevatten de database-entiteiten.
+- **DTOs:** bepalen welke gegevens de API ontvangt en terugstuurt.
+- **Migrations:** bevatten wijzigingen aan het databaseschema.
 
-DTOs: De Create- en Update-DTO's bepalen welke gegevens de client bij POST en PUT kan aanleveren. De uitvoer-DTO's bepalen welke gegevens de API terugstuurt. De client hoeft bij het aanmaken geen Id aan te leveren.
+### Frontend
 
-4. Werking van een request (Gebruikte voorbeeld: GET /api/Projects.)
+De React-frontend staat in de map `frontend`.
 
-1. De client verstuurt een GET-request via Swagger UI.
-2. ProjectsController ontvangt het request via de route api/[controller].
-3. De controller roept ProjectService.GetAllAsync() aan.
-4. ProjectService vraagt de projecten op via PortfolioDbContext.Projects.
-5. EF Core vertaalt de bewerking naar een databasequery voor SQL Server.
-6. De service projecteert de gevonden entiteiten naar ProjectDto-objecten.
-7. De controller retourneert de DTO's als JSON-response.
+- **api:** bevat functies voor communicatie met de backend.
+- **components:** bevat herbruikbare React-componenten.
+- **context:** bevat de authenticatiestatus via AuthContext.
+- **pages:** bevat de pagina's van de applicatie.
 
-De blogpost-endpoints volgen dezelfde opbouw via BlogPostsController, BlogPostService, PortfolioDbContext.BlogPosts en BlogPostDto.
+### Tests
 
-5. Databaseconfiguratie en EF Core
-De applicatie gebruikt SQL Server. De connectionstring staat in appsettings.json onder ConnectionStrings:DefaultConnection. In de aangeleverde configuratie is dit SQL Server Express met de serverinstantie SQLEXPRESS en de database PortfolioDb.
+De integratietests staan in het project `WPFW3.Tests`.
 
-De connectionstring in de aangeleverde versie is:
+De tests controleren onder andere de API-endpoints, authenticatie, autorisatie en CRUD-bewerkingen.
+
+## 4. API en endpoints
+
+De API gebruikt de volgende routes.
+
+### Projecten
+
+| Methode | Endpoint | Beschrijving | Toegang |
+|---|---|---|---|
+| GET | `/api/projects` | Alle projecten ophalen | Iedereen |
+| GET | `/api/projects/{id}` | Eén project ophalen | Iedereen |
+| POST | `/api/projects` | Project aanmaken | Editor, Admin |
+| PUT | `/api/projects/{id}` | Project wijzigen | Editor, Admin |
+| DELETE | `/api/projects/{id}` | Project verwijderen | Editor, Admin |
+
+### Blogposts
+
+| Methode | Endpoint | Beschrijving | Toegang |
+|---|---|---|---|
+| GET | `/api/blogposts` | Alle blogposts ophalen | Iedereen |
+| GET | `/api/blogposts/{id}` | Eén blogpost ophalen | Iedereen |
+| POST | `/api/blogposts` | Blogpost aanmaken | Editor, Admin |
+| PUT | `/api/blogposts/{id}` | Blogpost wijzigen | Editor, Admin |
+| DELETE | `/api/blogposts/{id}` | Blogpost verwijderen | Editor, Admin |
+
+### Authenticatie
+
+| Methode | Endpoint | Beschrijving | Toegang |
+|---|---|---|---|
+| POST | `/api/auth/register` | Account registreren | Iedereen |
+| POST | `/api/auth/login` | Inloggen | Iedereen |
+| GET | `/api/auth/me` | Huidige gebruiker ophalen | Ingelogde gebruiker |
+| POST | `/api/auth/logout` | Uitloggen | Ingelogde gebruiker |
+
+## 5. Authenticatie en rollen
+
+Voor gebruikersbeheer wordt ASP.NET Core Identity gebruikt.
+
+Gebruikers kunnen een account registreren met een e-mailadres en wachtwoord. Na registratie krijgt een nieuwe gebruiker automatisch de rol `Gast`.
+
+Er zijn drie rollen:
+
+- **Gast:** mag projecten en blogposts bekijken.
+- **Editor:** mag projecten en blogposts bekijken, aanmaken, wijzigen en verwijderen.
+- **Admin:** mag projecten en blogposts bekijken, aanmaken, wijzigen en verwijderen.
+
+De API beveiligt schrijf- en verwijderacties met `[Authorize(Roles = "Editor,Admin")]`.
+
+De GET-acties zijn openbaar toegankelijk.
+
+### Cookie-authenticatie
+
+Na succesvol inloggen wordt een authenticatiecookie aangemaakt.
+
+De cookie gebruikt onder andere:
+- HttpOnly, zodat JavaScript de cookie niet kan uitlezen.
+- SameSite=Lax.
+- SecurePolicy SameAsRequest voor de lokale ontwikkelomgeving.
+
+De frontend gebruikt `credentials: 'include'` bij API-requests. Hierdoor wordt de authenticatiecookie meegestuurd.
+
+Wachtwoorden en authenticatiegegevens worden niet opgeslagen in localStorage of sessionStorage.
+
+### Testaccounts
+
+In de Development-omgeving worden testaccounts voor Editor en Admin aangemaakt via configuratie en User Secrets.
+
+De e-mailadressen en wachtwoorden worden niet in de repository opgeslagen.
+
+Voorbeeld van configuratie via User Secrets:
+
+```powershell
+dotnet user-secrets init
+
+dotnet user-secrets set "Seed:EditorEmail" "editor@example.com"
+dotnet user-secrets set "Seed:EditorPassword" "VulHierEenSterkWachtwoordIn"
+
+dotnet user-secrets set "Seed:AdminEmail" "admin@example.com"
+dotnet user-secrets set "Seed:AdminPassword" "VulHierEenAnderSterkWachtwoordIn"
+```
+
+Gebruik eigen testgegevens en deel deze niet in GitHub.
+
+## 6. Databaseconfiguratie en EF Core
+
+De applicatie gebruikt SQL Server Express.
+
+De standaarddatabase heet `PortfolioDb`.
+
+De connectionstring staat in `appsettings.json` onder `ConnectionStrings:DefaultConnection`.
+
+Voor de lokale ontwikkelomgeving wordt de volgende configuratie gebruikt:
+
+```text
 Server=.\SQLEXPRESS;Database=PortfolioDb;Trusted_Connection=True;TrustServerCertificate=True
-Deze configuratie werkt wanneer SQL Server Express lokaal is geïnstalleerd en de instantie SQLEXPRESS beschikbaar is. Als een andere SQL Server-instantie wordt gebruikt, moet de connectionstring daarop worden aangepast. Deel geen wachtwoorden of andere geheimen in de repository.
+```
 
-De database wordt aangemaakt en bijgewerkt met EF Core Migrations. In de repository staat de migratie InitialCreate. Deze migratie maakt de tabellen Projects en BlogPosts aan.
+Deze configuratie werkt wanneer SQL Server Express lokaal is geïnstalleerd en de instantie `SQLEXPRESS` beschikbaar is.
 
-Voer vanuit de projectmap de volgende opdracht uit om de database bij te werken:
+### Migrations
+
+De repository bevat de volgende migraties:
+
+- InitialCreate
+- AddIdentityToPortfolio
+- UpdatePortfolioModels
+- AddIdentity
+
+De migraties maken en wijzigen de tabellen voor projecten, blogposts en ASP.NET Core Identity.
+
+Om de database bij te werken:
+
+```powershell
 dotnet ef database update
-Als dotnet ef nog niet beschikbaar is, installeer dan de EF Core CLI-tool:
+```
+
+Als `dotnet ef` nog niet is geïnstalleerd:
+
+```powershell
 dotnet tool install --global dotnet-ef
-Als de tool al is geïnstalleerd, maar bijgewerkt moet worden:
+```
+
+Als de tool al bestaat:
+
+```powershell
 dotnet tool update --global dotnet-ef
+```
 
-6. Invoervalidatie
+## 7. Invoervalidatie
 
-De Request-DTO's gebruiken Data Annotations om invoer te controleren. Hiermee controleert de API onder andere of verplichte velden zijn ingevuld, of tekst de juiste lengte heeft en of een ingevulde GitHub-URL geldig is. ongeldige requests worden automatisch afgewezen met HTTP 400 Bad Request. Hierdoor worden ongeldige gegevens niet in de database opgeslagen.
+De DTO's gebruiken Data Annotations om invoer te controleren.
 
-7. Applicatie starten
-Benodigd:
+De API controleert onder andere:
+- Verplichte velden.
+- Maximale en minimale tekstlengtes.
+- Geldigheid van URL's.
+- Geldigheid van e-mailadressen en wachtwoorden bij registratie.
+
+Ongeldige requests worden afgewezen met HTTP 400 Bad Request.
+
+De frontend toont de ontvangen validatiefouten bij de bijbehorende invoervelden.
+
+## 8. Frontend en React Router
+
+De frontend is ontwikkeld met React en Vite.
+
+De frontend gebruikt React Router voor de navigatie.
+
+De belangrijkste routes zijn:
+
+| Route | Beschrijving |
+|---|---|
+| `/` | Doorsturen naar projecten |
+| `/projects` | Projectoverzicht |
+| `/projects/new` | Nieuw project |
+| `/projects/:id` | Projectdetails |
+| `/projects/:id/edit` | Project bewerken |
+| `/blogposts` | Blogpostoverzicht |
+| `/blogposts/new` | Nieuwe blogpost |
+| `/blogposts/:id` | Blogpostdetails |
+| `/blogposts/:id/edit` | Blogpost bewerken |
+| `/login` | Inloggen |
+| `/register` | Registreren |
+| `*` | Niet-bestaande pagina |
+
+De frontend haalt gegevens op via de eigen ASP.NET Core API.
+
+De API-functies zijn gescheiden van de React-componenten. Hierdoor blijft de communicatie met de backend overzichtelijk.
+
+### Vite proxy
+
+Tijdens de lokale ontwikkeling stuurt Vite requests die beginnen met `/api` door naar:
+
+```text
+http://localhost:5278
+```
+
+Hierdoor kunnen frontend en backend lokaal samenwerken zonder dat de frontend rechtstreeks een andere API-host hoeft te gebruiken.
+
+## 9. Applicatie lokaal starten
+
+### Benodigdheden
+
 - .NET 10 SDK
-- SQL Server Express (of een passend geconfigureerde SQL Server)
-- Een databaseverbinding die overeenkomt met DefaultConnection
-Open een terminal in de map waarin WPFW3.csproj staat en voer uit:
+- Node.js en npm
+- SQL Server Express
+- Visual Studio Code of een andere code-editor
+
+### Stap 1 – Database starten
+
+Start SQL Server Express en controleer of de instantie `SQLEXPRESS` beschikbaar is.
+
+Open een terminal in de hoofdmap van het project, waar `WPFW3.csproj` staat.
+
+Voer uit:
+
+```powershell
 dotnet restore
 dotnet ef database update
-dotnet run
-Swagger UI is in de Development-omgeving ingeschakeld. Open na het starten:
-- https://localhost:7198/swagger (HTTP-profiel)
+```
 
-Commando	Wat doet het?
-dotnet restore	Haalt de benodigde NuGet-pakketten op.
-dotnet build	Controleert of je project kan worden gebouwd.
-dotnet run	Start je API.
-dotnet ef migrations add Naam	Maakt een nieuwe migration aan.
-dotnet ef database update	Voert nog niet toegepaste migrations uit op de database.
+### Stap 2 – Backend starten
 
-API starten
-1. Open de terminal in je projectmap WPFW3.
-2. Voer uit:
-dotnet run
+Start de API met het HTTP-profiel:
 
+```powershell
+dotnet run --launch-profile http
+```
 
-3. Wacht tot je ziet:
-Now listening on: http://localhost:5278
+De API is beschikbaar op:
 
+```text
+http://localhost:5278
+```
 
-4. Open in je browser:
+Swagger UI is beschikbaar op:
 
+```text
 http://localhost:5278/swagger
+```
 
-API stoppen
-1. Klik in de terminal waarin dotnet run draait.
-2. Druk op Ctrl + C.
-3. De API stopt.
+### Stap 3 – Frontend starten
 
-API opnieuw starten
+Open een tweede terminal.
 
-Voer opnieuw uit:
-dotnet run
+Ga naar de frontendmap:
 
+```powershell
+cd frontend
+```
 
-Open daarna opnieuw de Swagger-link.
+Installeer de benodigde packages:
 
-2. Gegevens toevoegen via Swagger (POST)
-We beginnen met een nieuw project.
-1. Open Swagger.
-2. Zoek de sectie Projects.
-3. Open POST /api/Projects.
-4. Klik op Try it out.
-5. Vul dit voorbeeld in:
-{
-  "titel": "Mijn examenproject",
-  "beschrijving": "Een testproject voor mijn portfolio.",
-  "categorie": "Schoolopdracht",
-  "gitHubUrl": "https://github.com",
-  "datum": "2026-11-09"
-}
+```powershell
+npm install
+```
+
+Start de Vite-ontwikkelserver:
+
+```powershell
+npm run dev
+```
+
+De React-applicatie is beschikbaar op:
+
+```text
+http://localhost:5173
+```
+
+De frontend communiceert via de Vite proxy met de backend.
+
+### Applicatie stoppen
+
+Om de backend of frontend te stoppen:
+
+1. Klik in de betreffende terminal.
+2. Druk op `Ctrl + C`.
+
+## 10. Tests uitvoeren
+
+De integratietests staan in het project `WPFW3.Tests`.
+
+De tests gebruiken een SQLite in-memory database. Hierdoor kunnen de tests worden uitgevoerd zonder de ontwikkeldatabase te wijzigen.
+
+Voer vanuit de hoofdmap uit:
+
+```powershell
+dotnet test
+```
+
+Voor testresultaten met code coverage:
+
+```powershell
+dotnet test --collect:"XPlat Code Coverage"
+```
+
+Voor een coverage-rapport kan ReportGenerator worden gebruikt:
+
+```powershell
+dotnet tool install --global dotnet-reportgenerator-globaltool
+```
+
+Als ReportGenerator al geïnstalleerd is:
+
+```powershell
+dotnet tool update --global dotnet-reportgenerator-globaltool
+```
+
+Voorbeeld om een HTML-rapport te maken:
+
+```powershell
+reportgenerator "-reports:WPFW3.Tests/TestResults/**/coverage.cobertura.xml" "-targetdir:coveragereport" "-reporttypes:Html"
+```
+
+Het rapport wordt aangemaakt in de map `coveragereport`.
+
+## 11. Beveiliging en productie
+
+De huidige configuratie is bedoeld voor lokale ontwikkeling.
+
+Voor online publicatie moet rekening worden gehouden met:
+
+- Authenticatiecookies moeten in productie Secure gebruiken.
+- Bij gebruik van verschillende domeinen moeten CORS en cookie-instellingen correct worden geconfigureerd.
+- Voor muterende requests moet CSRF-bescherming worden toegevoegd en getest.
+- Data Protection-sleutels moeten duurzaam worden opgeslagen, zodat authenticatiecookies geldig kunnen blijven na herstarts.
+- De lokale Vite proxy is alleen bedoeld voor ontwikkeling. In productie moet de webserver of hostingomgeving de `/api`-requests naar de backend doorsturen.
+- Gevoelige configuratie en wachtwoorden mogen niet in de GitHub-repository worden opgeslagen.
+
+## 12. Git en repository
+
+De broncode wordt beheerd met Git en staat op GitHub:
+
+https://github.com/Nuseema/WPFW3
+
+Buildbestanden, testresultaten, lokale configuratie en gevoelige bestanden worden niet in de repository opgenomen.
+
+## 13. Conclusie
+
+Met dit project heb ik een portfoliosite ontwikkeld met een gescheiden frontend en backend.
+
+De backend gebruikt ASP.NET Core Web API, Entity Framework Core en SQL Server. De frontend gebruikt React, Vite en React Router.
+
+Daarnaast bevat de applicatie gebruikersregistratie, cookie-authenticatie, rollen, autorisatie, CRUD-functionaliteit, invoervalidatie en integratietests.
+
+De applicatie is lokaal te starten en de API en frontend werken samen via de Vite proxy.

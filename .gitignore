@@ -1,5 +1,5 @@
 
-# Buildbestanden
+# Buildbestanden .NET
 bin/
 obj/
 **/bin/
@@ -9,6 +9,14 @@ obj/
 TestResults/
 **/TestResults/
 coveragereport/
+**/TestResults/
+
+# React / Vite
+frontend/node_modules/
+frontend/dist/
+
+# npm logs
+frontend/npm-debug.log*
 
 # Lokale geheimen
 .env
