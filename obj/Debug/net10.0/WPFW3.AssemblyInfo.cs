@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WPFW3")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2abca489449d5c170502bae6956bc28eeaa129b9")]
 [assembly: System.Reflection.AssemblyProductAttribute("WPFW3")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WPFW3")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

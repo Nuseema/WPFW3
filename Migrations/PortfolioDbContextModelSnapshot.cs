@@ -66,7 +66,6 @@ namespace WPFW3.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("GitHubUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Titel")

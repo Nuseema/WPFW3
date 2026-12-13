@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using WPFW3.Data;
 using WPFW3.DTOs;
@@ -17,28 +18,26 @@ public class BlogPostService
     public async Task<List<BlogPostDto>> GetAllAsync()
     {
         return await _context.BlogPosts
-            .Select(b => new BlogPostDto
+            .Select(blogPost => new BlogPostDto
             {
-                Id = b.Id,
-                Titel = b.Titel,
-                Inhoud = b.Inhoud,
-                Publicatiedatum = b.Publicatiedatum
+                Id = blogPost.Id,
+                Titel = blogPost.Titel,
+                Inhoud = blogPost.Inhoud,
+                Publicatiedatum = blogPost.Publicatiedatum
             })
             .ToListAsync();
     }
 
     public async Task<BlogPostDto?> GetByIdAsync(int id)
     {
-        return await _context.BlogPosts
-            .Where(b => b.Id == id)
-            .Select(b => new BlogPostDto
-            {
-                Id = b.Id,
-                Titel = b.Titel,
-                Inhoud = b.Inhoud,
-                Publicatiedatum = b.Publicatiedatum
-            })
-            .FirstOrDefaultAsync();
+        var blogPost = await _context.BlogPosts.FindAsync(id);
+
+        if (blogPost == null)
+        {
+            return null;
+        }
+
+        return MapToDto(blogPost);
     }
 
     public async Task<BlogPostDto> CreateAsync(CreateBlogPostDto dto)
@@ -47,20 +46,13 @@ public class BlogPostService
         {
             Titel = dto.Titel,
             Inhoud = dto.Inhoud,
-            Publicatiedatum = dto.Publicatiedatum
+            Publicatiedatum = dto.Publicatiedatum!.Value
         };
 
         _context.BlogPosts.Add(blogPost);
-
         await _context.SaveChangesAsync();
 
-        return new BlogPostDto
-        {
-            Id = blogPost.Id,
-            Titel = blogPost.Titel,
-            Inhoud = blogPost.Inhoud,
-            Publicatiedatum = blogPost.Publicatiedatum
-        };
+        return MapToDto(blogPost);
     }
 
     public async Task<bool> UpdateAsync(int id, UpdateBlogPostDto dto)
@@ -74,7 +66,7 @@ public class BlogPostService
 
         blogPost.Titel = dto.Titel;
         blogPost.Inhoud = dto.Inhoud;
-        blogPost.Publicatiedatum = dto.Publicatiedatum;
+        blogPost.Publicatiedatum = dto.Publicatiedatum!.Value;
 
         await _context.SaveChangesAsync();
 
@@ -91,9 +83,19 @@ public class BlogPostService
         }
 
         _context.BlogPosts.Remove(blogPost);
-
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private static BlogPostDto MapToDto(BlogPost blogPost)
+    {
+        return new BlogPostDto
+        {
+            Id = blogPost.Id,
+            Titel = blogPost.Titel,
+            Inhoud = blogPost.Inhoud,
+            Publicatiedatum = blogPost.Publicatiedatum
+        };
     }
 }

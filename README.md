@@ -89,7 +89,11 @@ dotnet tool install --global dotnet-ef
 Als de tool al is geïnstalleerd, maar bijgewerkt moet worden:
 dotnet tool update --global dotnet-ef
 
-6. Applicatie starten
+6. Invoervalidatie
+
+De Request-DTO's gebruiken Data Annotations om invoer te controleren. Hiermee controleert de API onder andere of verplichte velden zijn ingevuld, of tekst de juiste lengte heeft en of een ingevulde GitHub-URL geldig is. ongeldige requests worden automatisch afgewezen met HTTP 400 Bad Request. Hierdoor worden ongeldige gegevens niet in de database opgeslagen.
+
+7. Applicatie starten
 Benodigd:
 - .NET 10 SDK
 - SQL Server Express (of een passend geconfigureerde SQL Server)
@@ -98,11 +102,54 @@ Open een terminal in de map waarin WPFW3.csproj staat en voer uit:
 dotnet restore
 dotnet ef database update
 dotnet run
-Het HTTP-profiel in Properties/launchSettings.json gebruikt:
-http://localhost:5278
-Het HTTPS-profiel gebruikt:
-https://localhost:7198
 Swagger UI is in de Development-omgeving ingeschakeld. Open na het starten:
-- http://localhost:5278/swagger (HTTP-profiel)
-- https://localhost:7198/swagger (HTTPS-profiel, als dit profiel wordt gestart)
-Als de applicatie een andere poort meldt in de terminal, gebruik dan de URL met die poort.
+- https://localhost:7198/swagger (HTTP-profiel)
+
+Commando	Wat doet het?
+dotnet restore	Haalt de benodigde NuGet-pakketten op.
+dotnet build	Controleert of je project kan worden gebouwd.
+dotnet run	Start je API.
+dotnet ef migrations add Naam	Maakt een nieuwe migration aan.
+dotnet ef database update	Voert nog niet toegepaste migrations uit op de database.
+
+API starten
+1. Open de terminal in je projectmap WPFW3.
+2. Voer uit:
+dotnet run
+
+
+3. Wacht tot je ziet:
+Now listening on: http://localhost:5278
+
+
+4. Open in je browser:
+
+http://localhost:5278/swagger
+
+API stoppen
+1. Klik in de terminal waarin dotnet run draait.
+2. Druk op Ctrl + C.
+3. De API stopt.
+
+API opnieuw starten
+
+Voer opnieuw uit:
+dotnet run
+
+
+Open daarna opnieuw de Swagger-link.
+
+2. Gegevens toevoegen via Swagger (POST)
+We beginnen met een nieuw project.
+1. Open Swagger.
+2. Zoek de sectie Projects.
+3. Open POST /api/Projects.
+4. Klik op Try it out.
+5. Vul dit voorbeeld in:
+{
+  "titel": "Mijn examenproject",
+  "beschrijving": "Een testproject voor mijn portfolio.",
+  "categorie": "Schoolopdracht",
+  "gitHubUrl": "https://github.com",
+  "datum": "2026-11-09"
+}

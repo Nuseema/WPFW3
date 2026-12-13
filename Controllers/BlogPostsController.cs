@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using WPFW3.DTOs;
 using WPFW3.Services;
@@ -5,7 +6,7 @@ using WPFW3.Services;
 namespace WPFW3.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/blogposts")]
 public class BlogPostsController : ControllerBase
 {
     private readonly BlogPostService _blogPostService;
@@ -16,13 +17,14 @@ public class BlogPostsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<ActionResult<List<BlogPostDto>>> GetAll()
     {
-        return Ok(await _blogPostService.GetAllAsync());
+        var blogPosts = await _blogPostService.GetAllAsync();
+        return Ok(blogPosts);
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<ActionResult<BlogPostDto>> GetById(int id)
     {
         var blogPost = await _blogPostService.GetByIdAsync(id);
 
@@ -35,19 +37,22 @@ public class BlogPostsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateBlogPostDto dto)
+    public async Task<ActionResult<BlogPostDto>> Create(CreateBlogPostDto dto)
     {
         var blogPost = await _blogPostService.CreateAsync(dto);
 
-        return Ok(blogPost);
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = blogPost.Id },
+            blogPost);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateBlogPostDto dto)
     {
-        var result = await _blogPostService.UpdateAsync(id, dto);
+        var updated = await _blogPostService.UpdateAsync(id, dto);
 
-        if (!result)
+        if (!updated)
         {
             return NotFound();
         }
@@ -58,9 +63,9 @@ public class BlogPostsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var result = await _blogPostService.DeleteAsync(id);
+        var deleted = await _blogPostService.DeleteAsync(id);
 
-        if (!result)
+        if (!deleted)
         {
             return NotFound();
         }

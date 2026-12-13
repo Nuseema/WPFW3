@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using WPFW3.DTOs;
 using WPFW3.Services;
@@ -5,7 +6,7 @@ using WPFW3.Services;
 namespace WPFW3.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/projects")]
 public class ProjectsController : ControllerBase
 {
     private readonly ProjectService _projectService;
@@ -16,13 +17,14 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<ActionResult<List<ProjectDto>>> GetAll()
     {
-        return Ok(await _projectService.GetAllAsync());
+        var projects = await _projectService.GetAllAsync();
+        return Ok(projects);
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<ActionResult<ProjectDto>> GetById(int id)
     {
         var project = await _projectService.GetByIdAsync(id);
 
@@ -35,19 +37,22 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateProjectDto dto)
+    public async Task<ActionResult<ProjectDto>> Create(CreateProjectDto dto)
     {
         var project = await _projectService.CreateAsync(dto);
 
-        return Ok(project);
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = project.Id },
+            project);
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateProjectDto dto)
     {
-        var result = await _projectService.UpdateAsync(id, dto);
+        var updated = await _projectService.UpdateAsync(id, dto);
 
-        if (!result)
+        if (!updated)
         {
             return NotFound();
         }
@@ -58,9 +63,9 @@ public class ProjectsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var result = await _projectService.DeleteAsync(id);
+        var deleted = await _projectService.DeleteAsync(id);
 
-        if (!result)
+        if (!deleted)
         {
             return NotFound();
         }

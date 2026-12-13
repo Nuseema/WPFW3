@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using WPFW3.Data;
 using WPFW3.DTOs;
@@ -17,32 +18,28 @@ public class ProjectService
     public async Task<List<ProjectDto>> GetAllAsync()
     {
         return await _context.Projects
-            .Select(p => new ProjectDto
+            .Select(project => new ProjectDto
             {
-                Id = p.Id,
-                Titel = p.Titel,
-                Beschrijving = p.Beschrijving,
-                Categorie = p.Categorie,
-                GitHubUrl = p.GitHubUrl,
-                Datum = p.Datum
+                Id = project.Id,
+                Titel = project.Titel,
+                Beschrijving = project.Beschrijving,
+                Categorie = project.Categorie,
+                GitHubUrl = project.GitHubUrl,
+                Datum = project.Datum
             })
             .ToListAsync();
     }
 
     public async Task<ProjectDto?> GetByIdAsync(int id)
     {
-        return await _context.Projects
-            .Where(p => p.Id == id)
-            .Select(p => new ProjectDto
-            {
-                Id = p.Id,
-                Titel = p.Titel,
-                Beschrijving = p.Beschrijving,
-                Categorie = p.Categorie,
-                GitHubUrl = p.GitHubUrl,
-                Datum = p.Datum
-            })
-            .FirstOrDefaultAsync();
+        var project = await _context.Projects.FindAsync(id);
+
+        if (project == null)
+        {
+            return null;
+        }
+
+        return MapToDto(project);
     }
 
     public async Task<ProjectDto> CreateAsync(CreateProjectDto dto)
@@ -53,22 +50,13 @@ public class ProjectService
             Beschrijving = dto.Beschrijving,
             Categorie = dto.Categorie,
             GitHubUrl = dto.GitHubUrl,
-            Datum = dto.Datum
+            Datum = dto.Datum ?? DateTime.Now
         };
 
         _context.Projects.Add(project);
-
         await _context.SaveChangesAsync();
 
-        return new ProjectDto
-        {
-            Id = project.Id,
-            Titel = project.Titel,
-            Beschrijving = project.Beschrijving,
-            Categorie = project.Categorie,
-            GitHubUrl = project.GitHubUrl,
-            Datum = project.Datum
-        };
+        return MapToDto(project);
     }
 
     public async Task<bool> UpdateAsync(int id, UpdateProjectDto dto)
@@ -84,7 +72,7 @@ public class ProjectService
         project.Beschrijving = dto.Beschrijving;
         project.Categorie = dto.Categorie;
         project.GitHubUrl = dto.GitHubUrl;
-        project.Datum = dto.Datum;
+        project.Datum = dto.Datum ?? project.Datum;
 
         await _context.SaveChangesAsync();
 
@@ -101,9 +89,21 @@ public class ProjectService
         }
 
         _context.Projects.Remove(project);
-
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private static ProjectDto MapToDto(Project project)
+    {
+        return new ProjectDto
+        {
+            Id = project.Id,
+            Titel = project.Titel,
+            Beschrijving = project.Beschrijving,
+            Categorie = project.Categorie,
+            GitHubUrl = project.GitHubUrl,
+            Datum = project.Datum
+        };
     }
 }
