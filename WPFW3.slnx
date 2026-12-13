@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="WPFW3.csproj" />
+  <Project Path="WPFW3.Tests/WPFW3.Tests.csproj" />
 </Solution>

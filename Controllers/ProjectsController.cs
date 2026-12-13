@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WPFW3.DTOs;
 using WPFW3.Services;
@@ -16,6 +17,7 @@ public class ProjectsController : ControllerBase
         _projectService = projectService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<ProjectDto>>> GetAll()
     {
@@ -23,6 +25,7 @@ public class ProjectsController : ControllerBase
         return Ok(projects);
     }
 
+    [AllowAnonymous]
     [HttpGet("{id}")]
     public async Task<ActionResult<ProjectDto>> GetById(int id)
     {
@@ -36,6 +39,7 @@ public class ProjectsController : ControllerBase
         return Ok(project);
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(CreateProjectDto dto)
     {
@@ -47,6 +51,7 @@ public class ProjectsController : ControllerBase
             project);
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateProjectDto dto)
     {
@@ -60,6 +65,7 @@ public class ProjectsController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

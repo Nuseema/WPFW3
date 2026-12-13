@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WPFW3.DTOs;
 using WPFW3.Services;
@@ -16,6 +17,7 @@ public class BlogPostsController : ControllerBase
         _blogPostService = blogPostService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<BlogPostDto>>> GetAll()
     {
@@ -23,6 +25,7 @@ public class BlogPostsController : ControllerBase
         return Ok(blogPosts);
     }
 
+    [AllowAnonymous]
     [HttpGet("{id}")]
     public async Task<ActionResult<BlogPostDto>> GetById(int id)
     {
@@ -36,6 +39,7 @@ public class BlogPostsController : ControllerBase
         return Ok(blogPost);
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPost]
     public async Task<ActionResult<BlogPostDto>> Create(CreateBlogPostDto dto)
     {
@@ -47,6 +51,7 @@ public class BlogPostsController : ControllerBase
             blogPost);
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateBlogPostDto dto)
     {
@@ -60,6 +65,7 @@ public class BlogPostsController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

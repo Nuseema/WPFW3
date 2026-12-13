@@ -1,0 +1,26 @@
+
+# Buildbestanden
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Testresultaten en coverage
+TestResults/
+**/TestResults/
+coveragereport/
+
+# Lokale geheimen
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Besturingssysteem
+.DS_Store
+Thumbs.db
