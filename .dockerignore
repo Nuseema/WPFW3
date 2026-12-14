@@ -1,0 +1,10 @@
+bin
+obj
+.git
+.vs
+.vscode
+WPFW3.Tests
+frontend
+coveragereport
+**/node_modules
+.env
