@@ -1,4 +1,5 @@
 
+using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -64,6 +65,12 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
             services.AddDbContext<PortfolioDbContext>(options =>
                 options.UseSqlite(_connection));
         });
+    }
+
+    // Alle testclients gebruiken automatisch CSRF-beveiliging.
+    public new HttpClient CreateClient()
+    {
+        return CreateDefaultClient(new CsrfTokenHandler());
     }
 
     private static async Task SeedRolesAsync(
@@ -133,11 +140,7 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
         string email,
         string password)
     {
-        var client = CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                HandleCookies = true
-            });
+        var client = CreateClient();
 
         var response = await client.PostAsJsonAsync(
             "/api/auth/login",
@@ -149,11 +152,14 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
 
         if (!response.IsSuccessStatusCode)
         {
+            var responseBody = await response.Content.ReadAsStringAsync();
+
             client.Dispose();
 
             throw new Exception(
                 $"Inloggen van testgebruiker is mislukt. " +
-                $"Statuscode: {(int)response.StatusCode}");
+                $"Statuscode: {(int)response.StatusCode}. " +
+                $"Antwoord: {responseBody}");
         }
 
         return client;
@@ -168,4 +174,107 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
 
         base.Dispose(disposing);
     }
+
+    private sealed class CsrfTokenHandler : DelegatingHandler
+    {
+        private readonly CookieContainer _cookies = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            var requestUri = request.RequestUri!;
+
+            AddCookiesToRequest(request, requestUri);
+
+            var method = request.Method;
+
+            var requiresCsrf =
+                method != HttpMethod.Get &&
+                method != HttpMethod.Head &&
+                method != HttpMethod.Options &&
+                method != HttpMethod.Trace;
+
+            if (requiresCsrf)
+            {
+                var csrfUrl = new Uri(requestUri, "/api/auth/csrf");
+
+                using var csrfRequest = new HttpRequestMessage(
+                    HttpMethod.Get,
+                    csrfUrl);
+
+                AddCookiesToRequest(csrfRequest, csrfUrl);
+
+                using var csrfResponse = await base.SendAsync(
+                    csrfRequest,
+                    cancellationToken);
+
+                StoreCookies(csrfResponse, csrfUrl);
+
+                if (!csrfResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        "Ophalen van het CSRF-token is mislukt. " +
+                        $"Statuscode: {(int)csrfResponse.StatusCode}. " +
+                        $"Antwoord: {await csrfResponse.Content.ReadAsStringAsync()}");
+                }
+
+                var csrfData =
+                    await csrfResponse.Content
+                        .ReadFromJsonAsync<CsrfTokenResponse>(
+                            cancellationToken: cancellationToken);
+
+                if (string.IsNullOrWhiteSpace(csrfData?.Token))
+                {
+                    throw new Exception(
+                        "Er is geen geldig CSRF-token ontvangen.");
+                }
+
+                request.Headers.Remove("X-XSRF-TOKEN");
+                request.Headers.Add("X-XSRF-TOKEN", csrfData.Token);
+
+                AddCookiesToRequest(request, requestUri);
+            }
+
+            var response = await base.SendAsync(
+                request,
+                cancellationToken);
+
+            StoreCookies(response, requestUri);
+
+            return response;
+        }
+
+        private void AddCookiesToRequest(
+            HttpRequestMessage request,
+            Uri uri)
+        {
+            var cookieHeader = _cookies.GetCookieHeader(uri);
+
+            if (!string.IsNullOrWhiteSpace(cookieHeader))
+            {
+                request.Headers.Remove("Cookie");
+                request.Headers.TryAddWithoutValidation(
+                    "Cookie",
+                    cookieHeader);
+            }
+        }
+
+        private void StoreCookies(
+            HttpResponseMessage response,
+            Uri uri)
+        {
+            if (response.Headers.TryGetValues(
+                "Set-Cookie",
+                out var cookieHeaders))
+            {
+                foreach (var cookieHeader in cookieHeaders)
+                {
+                    _cookies.SetCookies(uri, cookieHeader);
+                }
+            }
+        }
+    }
+
+    private sealed record CsrfTokenResponse(string Token);
 }
