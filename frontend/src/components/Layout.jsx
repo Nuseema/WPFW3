@@ -64,7 +64,7 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <p>Mijn Portfolio – React & ASP.NET Core</p>
+        <p>Portfolio, versie 2</p>
       </footer>
     </div>
   );
